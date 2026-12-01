@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "coloring-magic": {
+      "type": "http",
+      "url": "https://coloringmagic.art/mcp"
+    }
+  }
+}
