@@ -1,1 +1,108 @@
-# coloring-magic-art-plugin
+# Coloring Magic Art
+
+Cursor and Grok plugin for the [Coloring Magic Art](https://coloringmagic.art) remote MCP server.
+
+Coloring Magic Art makes coloring books with AI. Start from one idea, a photo, or a character sheet, generate coloring pages and covers, and export print-ready PDFs. This repository is the open-source plugin package. It does not host the server and it does not contain API keys.
+
+The only server URL is `https://coloringmagic.art/mcp` ([registry name `art.coloringmagic/coloring-magic-art`](https://registry.modelcontextprotocol.io/v0.1/servers/art.coloringmagic%2Fcoloring-magic-art/versions/latest)). Product guide: [MCP server for coloring books](https://coloringmagic.art/article/coloring-magic-art-mcp-server).
+
+## Plugin layout
+
+This is a single Cursor plugin at the repository root (no `.cursor-plugin/marketplace.json`).
+
+```text
+.cursor-plugin/plugin.json   Cursor plugin manifest
+mcp.json                     Remote MCP server
+skills/coloring-books/       How to quote, generate, and export
+assets/logo.png              Official 512×512 icon
+assets/logo.svg              Official square icon
+```
+
+`assets/logo-dark.png` and `assets/logo-dark.svg` are the same mark in white, for dark backgrounds. The manifest logo is the light 512×512 PNG. All four files are the official icons published for the MCP server (`https://coloringmagic.art/images/mcp/`). They are square and use a transparent background.
+
+## MCP server
+
+```json
+{
+  "mcpServers": {
+    "coloring-magic": {
+      "type": "http",
+      "url": "https://coloringmagic.art/mcp"
+    }
+  }
+}
+```
+
+`type: http` is the remote transport used by Cursor marketplace plugins. The server speaks streamable HTTP. There is no API key, header, or client secret in this file. Cursor registers an OAuth client itself and prompts for sign-in.
+
+The hosted server is the source of truth for tool names and schemas. These are the tools it exposes:
+
+| Tool | What it does |
+| --- | --- |
+| `account` | Balance, billing history, and saved defaults. Does not create books or spend tokens. |
+| `books` | List, open, create, update, copy, and delete coloring books. |
+| `pages` | Add and edit pages, covers, and reference images inside a book. |
+| `prompts` | Draft and rewrite page and cover prompts. Does not spend image tokens. |
+| `generate` | Quote a job, start generation after confirmation, and poll status. |
+| `export` | Download a raster PDF, a traced vector PDF, or a ZIP of PNGs. |
+
+Generating images spends the Coloring Magic Art token balance on the website. Purchases happen at [https://coloringmagic.art/pricing](https://coloringmagic.art/pricing). The MCP tools never take a card and never start checkout. A 402 response means the account needs tokens; open the pricing page.
+
+Call `generate` with a `quote` first, show the cost, and continue only after the user accepts. Pass the returned `confirmToken` and `locked` object through unchanged. Export a page only after its status is `completed`.
+
+## Install in Cursor
+
+After this plugin is listed, open **Customize** in the sidebar, search for **Coloring Magic Art**, choose **Install**, and finish the sign-in prompt.
+
+To load this repository before it is listed, copy it to `~/.cursor/plugins/local/coloring-magic-art` (a symlink that points outside that folder is ignored), then reload the window. Confirm the plugin under **Customize**.
+
+To add the server without the plugin package, use the configuration from the [product guide](https://coloringmagic.art/article/coloring-magic-art-mcp-server):
+
+```json
+{
+  "mcpServers": {
+    "coloring-magic": {
+      "url": "https://coloringmagic.art/mcp"
+    }
+  }
+}
+```
+
+Submit the public repository at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish).
+
+## Install in Grok
+
+The same package is what you submit for Grok Bot and Cursor at [grok.com/marketplace/submit-a-plugin](https://grok.com/marketplace/submit-a-plugin). Grok itself is marked coming soon on that form.
+
+Use either the MCP URL `https://coloringmagic.art/mcp` or this GitHub repository. After the listing is approved, install **Coloring Magic Art** from the marketplace and complete the same OAuth prompt. Until then, add `https://coloringmagic.art/mcp` as a remote MCP server in the client.
+
+## Authentication
+
+The server requires OAuth. An unauthenticated request returns `401` with a `WWW-Authenticate` header that points at the protected-resource metadata.
+
+- Resource: `https://coloringmagic.art/mcp`
+- Metadata: [https://coloringmagic.art/.well-known/oauth-protected-resource](https://coloringmagic.art/.well-known/oauth-protected-resource)
+- Authorization server: [https://coloringmagic.art/.well-known/oauth-authorization-server](https://coloringmagic.art/.well-known/oauth-authorization-server)
+- Dynamic client registration: `https://coloringmagic.art/oauth/register`
+- Scope: `mcp`
+- Grant: authorization code with PKCE (`S256`), plus refresh tokens
+- Client type: public (`token_endpoint_auth_method` `none`)
+
+The client opens a browser. Sign in to Coloring Magic Art with Google or email and approve access. The client stores the token. No client id or client secret is checked into this repository, and none has to be pasted into Cursor or Grok.
+
+## Privacy, terms, and support
+
+Use of Coloring Magic Art, including this MCP server, follows the [Terms of Service](https://coloringmagic.art/legal/terms) and the [Privacy Policy](https://coloringmagic.art/legal/privacy). Every policy is listed at [https://coloringmagic.art/legal](https://coloringmagic.art/legal).
+
+Support: [support@coloringmagic.art](mailto:support@coloringmagic.art)
+
+The logo files are the official Coloring Magic Art icons, committed so a marketplace can display the product mark. The [MIT license](LICENSE) covers this plugin package.
+
+## Development
+
+GitHub Actions (Node 24) validates `.cursor-plugin/plugin.json` with Ajv against `schemas/cursor-plugin.schema.json`, a snapshot of the [Cursor plugin manifest schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json). It also checks that `mcp.json` points at the public server and contains no credentials.
+
+```bash
+npm ci
+npm run validate
+```

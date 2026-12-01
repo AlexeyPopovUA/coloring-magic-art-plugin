@@ -1,0 +1,17 @@
+{
+  "name": "coloring-magic-art-plugin",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Validates the Coloring Magic Art plugin manifests. This package is not published to npm.",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.18.0",
+    "ajv-formats": "3.0.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

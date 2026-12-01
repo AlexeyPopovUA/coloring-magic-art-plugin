@@ -1,0 +1,30 @@
+{
+  "name": "coloring-magic-art",
+  "displayName": "Coloring Magic Art",
+  "version": "1.0.0",
+  "description": "Create AI coloring books and pages, then export print-ready PDFs from your Coloring Magic Art account.",
+  "author": {
+    "name": "Oleksii Popov",
+    "email": "support@coloringmagic.art"
+  },
+  "homepage": "https://coloringmagic.art",
+  "repository": "https://github.com/AlexeyPopovUA/coloring-magic-art-plugin",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "keywords": [
+    "coloring",
+    "coloring-book",
+    "pdf",
+    "print",
+    "art",
+    "mcp",
+    "ai"
+  ],
+  "category": "integrations",
+  "tags": [
+    "coloring",
+    "pdf",
+    "mcp"
+  ],
+  "mcpServers": "./mcp.json"
+}
