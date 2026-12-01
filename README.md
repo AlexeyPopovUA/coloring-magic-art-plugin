@@ -1,0 +1,1 @@
+# coloring-magic-art-plugin
