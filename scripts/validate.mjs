@@ -127,13 +127,43 @@ try {
   fail(`${skillPath}: ${error.message}`);
 }
 
+function assertSquareSvg(relativePath) {
+  try {
+    const svg = readFileSync(resolve(root, relativePath), "utf8");
+    if (!/<svg\b/.test(svg) || !/viewBox="0 0 (\d+(?:\.\d+)?) \1"/.test(svg)) {
+      fail(`${relativePath} must be a square SVG`);
+    }
+  } catch (error) {
+    fail(`${relativePath}: ${error.message}`);
+  }
+}
+
+assertSquareSvg("assets/logo.svg");
+assertSquareSvg("assets/logo-plate.svg");
+
 try {
-  const svg = readFileSync(resolve(root, "assets/logo.svg"), "utf8");
-  if (!/<svg\b/.test(svg) || !/viewBox="0 0 (\d+(?:\.\d+)?) \1"/.test(svg)) {
-    fail("assets/logo.svg must be a square SVG");
+  const plate = readFileSync(resolve(root, "assets/logo-plate.png"));
+  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const isPng =
+    plate.subarray(0, 8).equals(pngSignature) &&
+    plate.subarray(12, 16).toString("ascii") === "IHDR";
+  if (!isPng) {
+    fail("assets/logo-plate.png is not a PNG");
+  } else {
+    const width = plate.readUInt32BE(16);
+    const height = plate.readUInt32BE(20);
+    const colorType = plate[25];
+    if (width !== height || width < 512) {
+      fail(
+        `assets/logo-plate.png is ${width}x${height}; expected a square PNG at least 512x512`,
+      );
+    }
+    if (colorType === 4 || colorType === 6) {
+      fail("assets/logo-plate.png includes an alpha channel");
+    }
   }
 } catch (error) {
-  fail(`assets/logo.svg: ${error.message}`);
+  fail(`assets/logo-plate.png: ${error.message}`);
 }
 
 if (errors.length > 0) {

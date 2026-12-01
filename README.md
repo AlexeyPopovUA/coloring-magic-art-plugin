@@ -14,11 +14,17 @@ This is a single Cursor plugin at the repository root (no `.cursor-plugin/market
 .cursor-plugin/plugin.json   Cursor plugin manifest
 mcp.json                     Remote MCP server
 skills/coloring-books/       How to quote, generate, and export
-assets/logo.png              Official 512×512 icon
-assets/logo.svg              Official square icon
+assets/logo.png              Color brand mark, manifest logo
+assets/logo.svg              Same mark, standalone SVG
+assets/logo-plate.png        1024 plate for marketplace forms
+assets/logo-plate.svg        Same plate, standalone SVG
+assets/logo-mono.svg         Monochrome registry icon
+assets/logo-mono-dark.svg    Monochrome registry icon for dark UI
 ```
 
-`assets/logo-dark.png` and `assets/logo-dark.svg` are the same mark in white, for dark backgrounds. The manifest logo is the light 512×512 PNG. All four files are the official icons published for the MCP server (`https://coloringmagic.art/images/mcp/`). They are square and use a transparent background.
+`assets/logo.png` is the color brand mark from `apps/web/public/logo.png` in the website repo, also served at `/logo.png` (butterfly, page, and yellow pencil). The manifest `logo` field points at this file. Cursor's plugin docs ask for a committed logo path and do not ask for a background plate.
+
+`assets/logo-plate.png` is that same mark, centered with padding on the homepage background `#f9f6ef` (`oklch(0.973 0.01 84)` on `.home-draft` in `apps/web/app/globals.css`). The plate is 1024×1024 and opaque. Use that file for the Grok marketplace logo URL. `assets/logo-mono.svg` and `assets/logo-mono-dark.svg` keep the monochrome registry icons, along with the matching PNG files.
 
 ## MCP server
 
