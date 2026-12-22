@@ -41,20 +41,21 @@ assets/logo-mono-dark.svg    Monochrome registry icon for dark UI
 
 `type: http` is the remote transport used by Cursor marketplace plugins. The server speaks streamable HTTP. There is no API key, header, or client secret in this file. Cursor registers an OAuth client itself and prompts for sign-in.
 
-The hosted server is the source of truth for tool names and schemas. These are the tools it exposes:
+The hosted server is the source of truth for tool names and schemas. Contract 3.0.0 exposes 32 `verb_noun` tools. There is no `op`.
 
-| Tool | What it does |
+| Group | Tools |
 | --- | --- |
-| `account` | Balance, billing history, and saved defaults. Does not create books or spend tokens. |
-| `books` | List, open, create, update, copy, and delete coloring books. |
-| `pages` | Add and edit pages, covers, and reference images inside a book. |
-| `prompts` | Draft and rewrite page and cover prompts. Does not spend image tokens. |
-| `generate` | Quote a job, start generation after confirmation, and poll status. |
-| `export` | Download a raster PDF, a traced vector PDF, or a ZIP of PNGs. |
+| Books | `list_books`, `get_book`, `create_book`, `update_book`, `copy_book`, `delete_book` |
+| Pages | `add_pages`, `update_pages`, `delete_page`, `copy_page`, `reorder_pages`, `upload_page_image`, `add_reference_images`, `delete_reference_image`, `reorder_reference_images` |
+| Prompts | `draft_page_prompts`, `draft_cover_prompt`, `improve_prompt` |
+| Generation | `get_generation_options`, `quote_generation`, `start_generation`, `get_generation_status` |
+| Export | `export_book`, `export_print_pdf` |
+| Print profiles | `list_print_profiles`, `get_print_profile`, `create_print_profile`, `update_print_profile`, `delete_print_profile` |
+| Account | `get_account`, `get_billing_history`, `update_account_settings` |
 
-Generating images spends the Coloring Magic Art token balance on the website. Purchases happen at [https://coloringmagic.art/pricing](https://coloringmagic.art/pricing). The MCP tools never take a card and never start checkout. A 402 response means the account needs tokens; open the pricing page.
+`create_book` and `add_pages` save drafts. They do not generate images. Generating images spends the Coloring Magic Art token balance on the website. Purchases happen at [https://coloringmagic.art/pricing](https://coloringmagic.art/pricing). The MCP tools never take a card and never start checkout. A 402 response means the account needs tokens; open the pricing page.
 
-Call `generate` with a `quote` first, show the cost, and continue only after the user accepts. Pass the returned `confirmToken` and `locked` object through unchanged. Export a page only after its status is `completed`.
+Call `quote_generation` first, show the cost, and continue only after the user accepts. Then call `start_generation` with the returned `quoteId`. That is the only tool that spends tokens. Export a page only after its status is `completed`.
 
 ## Install in Cursor
 

@@ -1,7 +1,7 @@
 {
   "name": "coloring-magic-art",
   "displayName": "Coloring Magic Art",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Create AI coloring books and pages, then export print-ready PDFs from your Coloring Magic Art account.",
   "author": {
     "name": "Oleksii Popov",
