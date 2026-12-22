@@ -8,7 +8,7 @@ description: >
 
 # Coloring Magic Art books
 
-The remote server is `https://coloringmagic.art/mcp`. Calls act on the signed-in Coloring Magic Art account. The catalog is contract 3.0.0: 32 `verb_noun` tools, with no `op`.
+The remote server is `https://coloringmagic.art/mcp`. Calls act on the signed-in Coloring Magic Art account. The catalog is contract 3.1.0: 32 `verb_noun` tools, with no `op`. Each tool publishes `outputSchema` and returns matching structured content on success. <!-- pragma: allowlist secret -->
 
 Image generation spends that account's website token balance. Buy tokens at https://coloringmagic.art/pricing. These tools never take a card and never start checkout. If a call returns HTTP 402, send the user to that pricing page and stop.
 
@@ -30,15 +30,15 @@ The hosted server is the source of truth for schemas. Use these names:
 
 ## Spend tokens only after a quote
 
-1. Draft prompts with `draft_page_prompts` or `draft_cover_prompt` when the user does not already have page text. Use `improve_prompt` to rewrite one prompt.
+1. Draft prompts with `draft_page_prompts` or `draft_cover_prompt` when the user does not already have page text. `draft_page_prompts` returns a batch `title` and `pages[]` with per-page `title` and `prompt`. `draft_cover_prompt` returns cover fields you can pass straight into `create_book` or `add_pages`. Use `improve_prompt` to rewrite one prompt.
 2. Save the draft with `create_book` or `add_pages`.
 3. Call `quote_generation` with `bookId`. Omit `pageIds` and `regenerateAll` to price pages that have no image yet. Pass `pageIds` to price those pages, including ones that already have an image. Pass `regenerateAll: true` to price every generatable page.
 4. Show the quote `summary` and token cost. Wait for an explicit yes.
 5. Call `start_generation` with that `quoteId`. This is the only tool that spends tokens. Repeating the same `quoteId` does not spend again.
-6. Poll `get_generation_status` with the returned `jobIds`, or with `bookId`. `ready` means some page is completed and none are still generating. `get_book` reports `activity` of `generating` while any page is generating.
+6. Poll `get_generation_status` with the returned `jobIds`, or with `bookId`. With `bookId`, the response includes `bookUrl`, `activity`, book `status`, and account `balance`. `ready` means some page is completed and none are still generating. `get_book` also includes `bookUrl` and reports `activity` of `generating` while any page is generating.
 7. Export only after each page you include is `completed` and has a stored image.
 
-If a quote is stale or expired, call `quote_generation` again. Do not invent a model id.
+If a quote is stale or missing, call `quote_generation` again. Do not invent a model id.
 
 ## Covers and interiors
 
