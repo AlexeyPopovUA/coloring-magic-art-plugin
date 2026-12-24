@@ -12,15 +12,23 @@ This is a single Cursor plugin at the repository root (no `.cursor-plugin/market
 
 ```text
 .cursor-plugin/plugin.json   Cursor plugin manifest
-mcp.json                     Remote MCP server
+mcp.json                     Remote MCP server (Cursor: type http)
+openai/plugin.json           OpenAI Agent Plugins manifest (Portal submission)
+openai/mcp.json              Same MCP endpoint (OpenAI: streamable-http + OAuth DCR)
+openai/review-test-cases.md  Human-readable review scenarios for the Portal
+scripts/validate.mjs         Manifest and asset checks (npm run validate)
 skills/coloring-books/       How to quote, generate, and export
 assets/logo.png              Color brand mark, manifest logo
 assets/logo.svg              Same mark, standalone SVG
 assets/logo-plate.png        1024 plate for marketplace forms
 assets/logo-plate.svg        Same plate, standalone SVG
+assets/logo-mono.png         Monochrome composer icon (OpenAI manifest)
+assets/logo-mono-dark.png    Monochrome composer icon for dark UI
 assets/logo-mono.svg         Monochrome registry icon
 assets/logo-mono-dark.svg    Monochrome registry icon for dark UI
 ```
+
+For OpenAI Portal uploads, package `openai/plugin.json`, `openai/mcp.json`, and the `assets/` icons referenced by `./assets/...` in `openai/plugin.json` at the ZIP root (same relative paths as in this repository).
 
 `assets/logo.png` is the color brand mark from `apps/web/public/logo.png` in the website repo, also served at `/logo.png` (butterfly, page, and yellow pencil). The manifest `logo` field points at this file. Cursor's plugin docs ask for a committed logo path and do not ask for a background plate.
 
@@ -41,7 +49,7 @@ assets/logo-mono-dark.svg    Monochrome registry icon for dark UI
 
 `type: http` is the remote transport used by Cursor marketplace plugins. The server speaks streamable HTTP. There is no API key, header, or client secret in this file. Cursor registers an OAuth client itself and prompts for sign-in.
 
-The hosted server is the source of truth for tool names and schemas. Contract 3.1.0 exposes 32 `verb_noun` tools. There is no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body.
+The hosted server is the source of truth for tool names and schemas. Contract 3.1.1 exposes 32 `verb_noun` tools. There is no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body.
 
 | Group | Tools |
 | --- | --- |
@@ -107,7 +115,7 @@ The logo files are the official Coloring Magic Art icons, committed so a marketp
 
 ## Development
 
-GitHub Actions (Node 24) validates `.cursor-plugin/plugin.json` with Ajv against `schemas/cursor-plugin.schema.json`, a snapshot of the [Cursor plugin manifest schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json). It also checks that `mcp.json` points at the public server and contains no credentials.
+GitHub Actions (Node 24) validates `.cursor-plugin/plugin.json` with Ajv against `schemas/cursor-plugin.schema.json`, a snapshot of the [Cursor plugin manifest schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json). It also checks that `mcp.json` and `openai/mcp.json` point at the public server and contain no credentials, and that `openai/plugin.json` matches the OpenAI Agent Plugins manifest shape and references committed `assets/` icons.
 
 ```bash
 npm ci

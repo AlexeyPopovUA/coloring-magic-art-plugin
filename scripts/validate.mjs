@@ -261,6 +261,80 @@ if (openaiMcp) {
   walkOpenAiForLeaks(openaiMcp);
 }
 
+const openAiPluginSchema =
+  "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
+const openaiPlugin = readJson("openai/plugin.json");
+
+function resolveRepoRelativePath(relativePath) {
+  const normalized = String(relativePath).replace(/^\.\//, "");
+  return resolve(root, normalized);
+}
+
+function assertPublicHttpsUrl(value, label) {
+  if (typeof value !== "string" || !value.startsWith("https://")) {
+    fail(`${label} must be an https:// URL`);
+    return;
+  }
+  if (value.includes("[REDACTED]")) {
+    fail(`${label} must not contain the [REDACTED] placeholder`);
+  }
+}
+
+function assertRepoAssetPath(relativePath, label) {
+  if (typeof relativePath !== "string" || relativePath.length === 0) {
+    fail(`${label} must be a non-empty path string`);
+    return;
+  }
+  try {
+    const stat = statSync(resolveRepoRelativePath(relativePath));
+    if (!stat.isFile()) {
+      fail(`${label} must point at a file (${relativePath})`);
+    }
+  } catch (error) {
+    fail(`${label} could not be read (${relativePath}): ${error.message}`);
+  }
+}
+
+if (openaiPlugin) {
+  if (openaiPlugin.$schema !== openAiPluginSchema) {
+    fail(
+      `openai/plugin.json $schema is ${String(openaiPlugin.$schema)}, expected ${openAiPluginSchema}`,
+    );
+  }
+  if (openaiPlugin.name !== "coloring-magic-art") {
+    fail(`openai/plugin.json name must be "coloring-magic-art"`);
+  }
+  assertPublicHttpsUrl(openaiPlugin.author?.url, "openai/plugin.json author.url");
+  assertPublicHttpsUrl(openaiPlugin.homepage, "openai/plugin.json homepage");
+  const iface = openaiPlugin.extensions?.["com.openai"]?.interface;
+  if (!iface) {
+    fail("openai/plugin.json extensions.com.openai.interface is required");
+  } else {
+    for (const key of [
+      "websiteURL",
+      "supportURL",
+      "privacyPolicyURL",
+      "termsOfServiceURL",
+    ]) {
+      assertPublicHttpsUrl(iface[key], `openai/plugin.json interface.${key}`);
+    }
+    for (const key of [
+      "composerIcon",
+      "composerIconDark",
+      "logo",
+      "logoDark",
+    ]) {
+      assertRepoAssetPath(iface[key], `openai/plugin.json interface.${key}`);
+    }
+  }
+  const positive =
+    openaiPlugin.extensions?.["com.openai"]?.review?.test_cases?.positive;
+  if (!Array.isArray(positive) || positive.length < 1) {
+    fail("openai/plugin.json review.test_cases.positive must be a non-empty array");
+  }
+  walkOpenAiForLeaks(openaiPlugin, "openai/plugin.json");
+}
+
 const reviewCasesPath = "openai/review-test-cases.md";
 try {
   const reviewStat = statSync(resolve(root, reviewCasesPath));
@@ -279,5 +353,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  "Validated .cursor-plugin/plugin.json, root mcp.json, and openai/ submission artifacts.",
+  "Validated .cursor-plugin/plugin.json, root mcp.json, openai/plugin.json, and other openai/ submission artifacts.",
 );

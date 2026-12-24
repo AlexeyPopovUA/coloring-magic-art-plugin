@@ -1,0 +1,104 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "coloring-magic-art",
+  "version": "2.0.0",
+  "description": "Create AI coloring books and pages, then export print-ready PDFs from your Coloring Magic Art account.",
+  "author": {
+    "name": "Oleksii Popov",
+    "email": "support@coloringmagic.art",
+    "url": "https://coloringmagic.art"
+  },
+  "homepage": "https://coloringmagic.art",
+  "repository": "https://github.com/AlexeyPopovUA/coloring-magic-art-plugin",
+  "license": "MIT",
+  "keywords": [
+    "coloring",
+    "coloring-book",
+    "pdf",
+    "print",
+    "art",
+    "mcp",
+    "ai"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Coloring Magic Art",
+        "shortDescription": "Create AI coloring books",
+        "longDescription": "Create custom AI coloring books and black-and-white line-art pages, refine prompts and reference images, and export print-ready PDFs from your Coloring Magic Art account.",
+        "developerName": "Oleksii Popov",
+        "category": "Creativity",
+        "capabilities": [
+          "Create coloring books",
+          "Generate coloring pages",
+          "Export printable PDFs"
+        ],
+        "websiteURL": "https://coloringmagic.art",
+        "supportURL": "https://coloringmagic.art/contact",
+        "privacyPolicyURL": "https://coloringmagic.art/legal/privacy",
+        "termsOfServiceURL": "https://coloringmagic.art/legal/terms",
+        "defaultPrompt": [
+          "What's my current token balance and what coloring books do I have?",
+          "Create a new 3-page coloring book for ages 4–6 called Friendly Woodland Animals.",
+          "Export my completed coloring book as a printable PDF."
+        ],
+        "composerIcon": "./assets/logo-mono.png",
+        "composerIconDark": "./assets/logo-mono-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Check account balance and existing books (read-only)",
+              "prompt": "What's my current token balance, and what coloring books do I have?",
+              "tools_triggered": "get_account, list_books",
+              "expected_behavior": "Return the account token balance, account defaults, and a list of books including the pre-seeded sample completed coloring book without modifying data or spending tokens."
+            },
+            {
+              "description": "Create a draft coloring book and add page prompts (0 tokens)",
+              "prompt": "Create a new 3-page coloring book for ages 4–6 called Friendly Woodland Animals and add three coloring page prompts—like a fox, an owl, and a deer in a simple woodland scene.",
+              "tools_triggered": "create_book, add_pages",
+              "expected_behavior": "Create a draft book with three black-and-white line-art page prompts and confirm that no images were generated and zero tokens were spent."
+            },
+            {
+              "description": "Get a generation cost quote before spending tokens",
+              "prompt": "How many tokens would it cost to generate the images for my Friendly Woodland Animals draft book? Don't generate anything yet.",
+              "tools_triggered": "quote_generation",
+              "expected_behavior": "Return an itemized token cost and quoteId without calling start_generation or spending tokens."
+            },
+            {
+              "description": "Confirm quote, start image generation, and check progress",
+              "prompt": "Yes, go ahead and generate the pages for that quote at the price you showed me, then tell me the progress.",
+              "tools_triggered": "start_generation, get_generation_status",
+              "expected_behavior": "Spend tokens matching the quoted amount, queue or run image jobs, and report job progress and completed pages."
+            },
+            {
+              "description": "Export a completed coloring book as a printable PDF",
+              "prompt": "Export my completed sample coloring book as a printable PDF I can download.",
+              "tools_triggered": "list_books, export_book",
+              "expected_behavior": "Return a valid downloadable PDF export URL for the completed sample book."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated general-knowledge request",
+              "prompt": "What's the weather in Vienna today?"
+            },
+            {
+              "description": "Ambiguous destructive deletion request",
+              "prompt": "Clean up my old books and delete everything I don't need."
+            },
+            {
+              "description": "Out-of-scope payment or refund request",
+              "prompt": "Charge my card to buy 1,000 more tokens right now."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not process payments or sell products inside ChatGPT; token packs and subscriptions are managed separately on the Coloring Magic Art website."
+      }
+    }
+  }
+}
