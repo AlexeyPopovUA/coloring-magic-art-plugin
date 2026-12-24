@@ -6,9 +6,9 @@
   "author": {
     "name": "Oleksii Popov",
     "email": "support@coloringmagic.art",
-    "url": "[REDACTED]"
+    "url": "https://coloringmagic.art"
   },
-  "homepage": "[REDACTED]",
+  "homepage": "https://coloringmagic.art",
   "repository": "https://github.com/AlexeyPopovUA/coloring-magic-art-plugin",
   "license": "MIT",
   "keywords": [
@@ -33,10 +33,10 @@
           "Generate coloring pages",
           "Export printable PDFs"
         ],
-        "websiteURL": "[REDACTED]",
-        "supportURL": "[REDACTED]/contact",
-        "privacyPolicyURL": "[REDACTED]/legal/privacy",
-        "termsOfServiceURL": "[REDACTED]/legal/terms",
+        "websiteURL": "https://coloringmagic.art",
+        "supportURL": "https://coloringmagic.art/contact",
+        "privacyPolicyURL": "https://coloringmagic.art/legal/privacy",
+        "termsOfServiceURL": "https://coloringmagic.art/legal/terms",
         "defaultPrompt": [
           "What's my current token balance and what coloring books do I have?",
           "Create a new 3-page coloring book for ages 4–6 called Friendly Woodland Animals.",

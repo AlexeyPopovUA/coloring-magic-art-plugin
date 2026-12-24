@@ -270,6 +270,16 @@ function resolveRepoRelativePath(relativePath) {
   return resolve(root, normalized);
 }
 
+function assertPublicHttpsUrl(value, label) {
+  if (typeof value !== "string" || !value.startsWith("https://")) {
+    fail(`${label} must be an https:// URL`);
+    return;
+  }
+  if (value.includes("[REDACTED]")) {
+    fail(`${label} must not contain the [REDACTED] placeholder`);
+  }
+}
+
 function assertRepoAssetPath(relativePath, label) {
   if (typeof relativePath !== "string" || relativePath.length === 0) {
     fail(`${label} must be a non-empty path string`);
@@ -294,10 +304,20 @@ if (openaiPlugin) {
   if (openaiPlugin.name !== "coloring-magic-art") {
     fail(`openai/plugin.json name must be "coloring-magic-art"`);
   }
+  assertPublicHttpsUrl(openaiPlugin.author?.url, "openai/plugin.json author.url");
+  assertPublicHttpsUrl(openaiPlugin.homepage, "openai/plugin.json homepage");
   const iface = openaiPlugin.extensions?.["com.openai"]?.interface;
   if (!iface) {
     fail("openai/plugin.json extensions.com.openai.interface is required");
   } else {
+    for (const key of [
+      "websiteURL",
+      "supportURL",
+      "privacyPolicyURL",
+      "termsOfServiceURL",
+    ]) {
+      assertPublicHttpsUrl(iface[key], `openai/plugin.json interface.${key}`);
+    }
     for (const key of [
       "composerIcon",
       "composerIconDark",
