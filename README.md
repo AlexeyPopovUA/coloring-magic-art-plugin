@@ -49,7 +49,8 @@ For OpenAI Portal uploads, package `openai/plugin.json`, `openai/mcp.json`, and 
 
 `type: http` is the remote transport used by Cursor marketplace plugins. The server speaks streamable HTTP. There is no API key, header, or client secret in this file. Cursor registers an OAuth client itself and prompts for sign-in.
 
-The hosted server is the source of truth for tool names and schemas. Contract 3.1.1 exposes 32 `verb_noun` tools. There is no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body.
+The hosted server is the source of truth for tool names and schemas. Contract 3.1.2 exposes 32 `verb_noun` tools. There is no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body.
+Contract 3.1.2 adds token-only generation quotes (no fiat in MCP text), text-only draft pages (no invented or web-search previews), and completed-page `imageUrl` / `bookUrl` / export `downloadUrl` only for finished art.
 
 | Group | Tools |
 | --- | --- |
