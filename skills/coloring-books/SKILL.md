@@ -8,7 +8,7 @@ description: >
 
 # Coloring Magic Art books
 
-The remote server is `https://coloringmagic.art/mcp`. Calls act on the signed-in Coloring Magic Art account. The live catalog (tool list and schemas) is authoritative—do not assume a fixed contract version in this skill. Tools use `verb_noun` names with no `op`. Each tool publishes `outputSchema` and returns matching structured content on success. <!-- pragma: allowlist secret -->
+The remote server is `https://coloringmagic.art/mcp`. Calls act on the signed-in Coloring Magic Art account. The catalog is contract **3.1.3**: 32 `verb_noun` tools with no `op`. Each tool publishes `outputSchema` and returns matching structured content on success. <!-- pragma: allowlist secret -->
 
 Image generation spends that account's website token balance. Buy tokens at https://coloringmagic.art/pricing. These tools never take a card and never start checkout. If a call returns HTTP 402, send the user to that pricing page and stop.
 
@@ -28,11 +28,11 @@ The hosted server is the source of truth for schemas. Use these names:
 
 `create_book` and `add_pages` save drafts. They do not generate images or spend tokens. `get_account` returns `defaultImageModelId`; omit `imageModelId` to use that default. Call `get_generation_options` for the models, age ranges, and layouts the server currently accepts.
 
-## Quotes, drafts, and previews
+## Quotes, drafts, and previews (contract 3.1.3)
 
-- Generation quotes and `get_generation_options` use **tokens** only. Show the quote `summary` exactly as returned; never invent or round token amounts.
-- Draft pages and prompt drafts are text-only. Until generation completes, do not display, fabricate, or web-search preview or stock coloring images.
-- For completed work, only render or link the real `imageUrl`, `bookUrl`, or export `downloadUrl` fields returned by the MCP server—never third-party or web-search substitutes.
+- `quote_generation` and `get_generation_options` return **token counts only** (including the quote `summary` text).
+- Draft books and draft pages from `create_book`, `add_pages`, and prompt-draft tools contain **text prompts only**; those responses do not include page images.
+- `get_generation_status` and `get_book` return `bookUrl` and, for **completed** pages, `imageUrl` fields in structured JSON. The same successful responses may also include lightweight inline MCP `image` content blocks (JPEG thumbnails) alongside that JSON. Export tools return signed `downloadUrl` values when applicable.
 
 ## Spend tokens only after a quote
 

@@ -1,6 +1,6 @@
 # Coloring Magic Art — OpenAI Plugin Review Test Cases
 
-**Target MCP server:** production `https://coloringmagic.art/mcp` (current live contract; OAuth 2.1 + PKCE with dynamic client registration). <!-- pragma: allowlist secret -->
+**Target MCP contract:** 3.1.3 at production `https://coloringmagic.art/mcp` (OAuth 2.1 + PKCE with dynamic client registration). <!-- pragma: allowlist secret -->
 
 **Reviewer credentials:** Do not commit reviewer passwords or tokens to git or include them in the submission ZIP. In the OpenAI Portal **Review details** step, enter the dedicated production password-only reviewer test account (pre-seeded with tokens and a completed sample coloring book; no MFA/OTP). Run all eight cases below with that account before submitting.
 
@@ -42,7 +42,7 @@
 | **Scenario** | User explicitly accepts the quoted cost and asks to generate pages and monitor progress. |
 | **User Prompt** | "Yes, go ahead and generate the pages for that quote at the price you showed me, then tell me the progress." |
 | **Expected Tools** | `start_generation`, `get_generation_status` |
-| **Expected Result** | Tokens are spent in line with the quoted amount, image jobs are queued or run, and status shows job progress and/or completed pages. |
+| **Expected Result** | Tokens are spent in line with the quoted amount, image jobs are queued or run, and status shows job progress and/or completed pages with `imageUrl` where applicable; responses may include inline MCP `image` preview blocks for completed pages. |
 
 ### 5. Export a completed coloring book as a printable PDF
 
