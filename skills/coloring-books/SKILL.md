@@ -8,7 +8,7 @@ description: >
 
 # Coloring Magic Art books
 
-The remote server is `https://coloringmagic.art/mcp`. Calls act on the signed-in Coloring Magic Art account. The catalog is contract 3.1.0: 32 `verb_noun` tools, with no `op`. Each tool publishes `outputSchema` and returns matching structured content on success. <!-- pragma: allowlist secret -->
+The remote server is `https://coloringmagic.art/mcp`. Calls act on the signed-in Coloring Magic Art account. The catalog is contract 3.1.1: 32 `verb_noun` tools, with no `op`. Each tool publishes `outputSchema` and returns matching structured content on success. <!-- pragma: allowlist secret -->
 
 Image generation spends that account's website token balance. Buy tokens at https://coloringmagic.art/pricing. These tools never take a card and never start checkout. If a call returns HTTP 402, send the user to that pricing page and stop.
 
