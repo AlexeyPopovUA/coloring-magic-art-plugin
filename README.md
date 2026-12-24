@@ -49,9 +49,9 @@ For OpenAI Portal uploads, package `openai/plugin.json`, `openai/mcp.json`, and 
 
 `type: http` is the remote transport used by Cursor marketplace plugins. The server speaks streamable HTTP. There is no API key, header, or client secret in this file. Cursor registers an OAuth client itself and prompts for sign-in.
 
-The hosted server is the source of truth for tool names, schemas, and tool descriptions. Contract **3.1.3** exposes 32 `verb_noun` tools with no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body.
+The hosted server is the source of truth for the MCP contract version, tool names, schemas, and tool descriptions. It exposes `verb_noun` tools with no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body. This plugin repo does not pin a contract semver—when the server ships a new contract version, clients pick it up from the live catalog without a plugin release.
 
-On contract **3.1.3**, `quote_generation` and `get_generation_options` return token counts only. Draft book and prompt tools return text prompts without images. `get_generation_status` and `get_book` return `imageUrl` and `bookUrl` for completed pages and may attach lightweight inline MCP `image` preview blocks in the same response. Export tools return signed `downloadUrl` values when applicable.
+`quote_generation` and `get_generation_options` return token counts only. Draft book and prompt tools return text prompts without images. `get_generation_status` and `get_book` return `imageUrl` and `bookUrl` for completed pages and may attach lightweight inline MCP `image` preview blocks in the same response. Export tools return signed `downloadUrl` values when applicable.
 
 | Group | Tools |
 | --- | --- |
@@ -119,7 +119,7 @@ The logo files are the official Coloring Magic Art icons, committed so a marketp
 
 GitHub Actions (Node 24) validates `.cursor-plugin/plugin.json` with Ajv against `schemas/cursor-plugin.schema.json`, a snapshot of the [Cursor plugin manifest schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json). It also checks that `mcp.json` and `openai/mcp.json` point at the public server and contain no credentials, and that `openai/plugin.json` matches the OpenAI Agent Plugins manifest shape and references committed `assets/` icons.
 
-Plugin docs track MCP contract **3.1.3** (defined in the Coloring Magic Art server repository). Bump this package when manifests, skills, or review docs need to reflect a newer contract or product change.
+MCP contract semver is owned by the hosted server, not this repository. Bump the plugin only when manifests, skills, or review docs need a product change—not for server-only contract version bumps.
 
 ```bash
 npm ci
