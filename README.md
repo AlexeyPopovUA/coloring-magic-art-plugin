@@ -49,7 +49,9 @@ For OpenAI Portal uploads, package `openai/plugin.json`, `openai/mcp.json`, and 
 
 `type: http` is the remote transport used by Cursor marketplace plugins. The server speaks streamable HTTP. There is no API key, header, or client secret in this file. Cursor registers an OAuth client itself and prompts for sign-in.
 
-The hosted server is the source of truth for tool names and schemas. Contract 3.1.1 exposes 32 `verb_noun` tools. There is no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body.
+The hosted server is the source of truth for the MCP contract version, tool names, schemas, and tool descriptions. It exposes `verb_noun` tools with no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body. This plugin repo does not pin a contract semver—when the server ships a new contract version, clients pick it up from the live catalog without a plugin release.
+
+Generation quotes use tokens only. Draft book and prompt tools are text-only (no invented or web-search preview images). For finished pages, use server-returned `imageUrl`, `bookUrl`, and export `downloadUrl` only.
 
 | Group | Tools |
 | --- | --- |
@@ -116,6 +118,8 @@ The logo files are the official Coloring Magic Art icons, committed so a marketp
 ## Development
 
 GitHub Actions (Node 24) validates `.cursor-plugin/plugin.json` with Ajv against `schemas/cursor-plugin.schema.json`, a snapshot of the [Cursor plugin manifest schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json). It also checks that `mcp.json` and `openai/mcp.json` point at the public server and contain no credentials, and that `openai/plugin.json` matches the OpenAI Agent Plugins manifest shape and references committed `assets/` icons.
+
+MCP contract semver is owned by the hosted server, not this repository. Bump the plugin only when manifests, skills, or review docs need a product change—not for server-only contract version bumps.
 
 ```bash
 npm ci

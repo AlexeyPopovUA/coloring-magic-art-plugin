@@ -1,6 +1,6 @@
 # Coloring Magic Art — OpenAI Plugin Review Test Cases
 
-**Target MCP contract:** 3.1.1 at `https://coloringmagic.art/mcp`, using OAuth 2.1 + PKCE with dynamic client registration (DCR). <!-- pragma: allowlist secret -->
+**Target MCP server:** production `https://coloringmagic.art/mcp` (current live contract; OAuth 2.1 + PKCE with dynamic client registration). <!-- pragma: allowlist secret -->
 
 **Reviewer credentials:** Do not commit reviewer passwords or tokens to git or include them in the submission ZIP. In the OpenAI Portal **Review details** step, enter the dedicated production password-only reviewer test account (pre-seeded with tokens and a completed sample coloring book; no MFA/OTP). Run all eight cases below with that account before submitting.
 
