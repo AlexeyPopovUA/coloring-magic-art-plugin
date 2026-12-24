@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
@@ -166,6 +166,111 @@ try {
   fail(`assets/logo-plate.png: ${error.message}`);
 }
 
+const openaiMcp = readJson("openai/mcp.json");
+const openAiSchema =
+  "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json";
+const mcpUrl = "https://coloringmagic.art/mcp"; // pragma: allowlist secret
+
+function assertHttpsUrl(value, label) {
+  if (typeof value !== "string" || !value.startsWith("https://")) {
+    fail(`${label} must be an https:// URL`);
+  }
+}
+
+function openAiHasCredentialLeak(value, key) {
+  const safeOAuthKeys = new Set([
+    "authorizationUrl",
+    "tokenUrl",
+    "registrationUrl",
+    "url",
+    "$schema",
+  ]);
+  if (key === "headers") {
+    return true;
+  }
+  if (/^(api[_-]?key|client[_-]?secret|secret|password|bearer)$/i.test(key)) {
+    return true;
+  }
+  if (typeof value === "string" && !safeOAuthKeys.has(key)) {
+    if (/^bearer\s+/i.test(value)) {
+      return true;
+    }
+    if (/sk-[a-z0-9]/i.test(value)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function walkOpenAiForLeaks(node, path = "openai/mcp.json") {
+  if (node === null || typeof node !== "object") {
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i += 1) {
+      walkOpenAiForLeaks(node[i], `${path}[${i}]`);
+    }
+    return;
+  }
+  for (const [key, value] of Object.entries(node)) {
+    const at = `${path}.${key}`;
+    if (openAiHasCredentialLeak(value, key)) {
+      fail(`${at} must not contain credentials or headers configuration`);
+    }
+    walkOpenAiForLeaks(value, at);
+  }
+}
+
+if (openaiMcp) {
+  if (openaiMcp.$schema !== openAiSchema) {
+    fail(
+      `openai/mcp.json $schema is ${String(openaiMcp.$schema)}, expected ${openAiSchema}`,
+    );
+  }
+  const openAiServer = openaiMcp.mcpServers?.["coloring-magic"];
+  if (!openAiServer) {
+    fail("openai/mcp.json is missing mcpServers.coloring-magic");
+  } else {
+    if (openAiServer.type !== "streamable-http") {
+      fail(
+        `openai/mcp.json coloring-magic type is ${String(openAiServer.type)}, expected "streamable-http"`,
+      );
+    }
+    if (openAiServer.url !== mcpUrl) {
+      fail(`openai/mcp.json URL is ${String(openAiServer.url)}, expected ${mcpUrl}`);
+    }
+    if ("headers" in openAiServer) {
+      fail("openai/mcp.json coloring-magic must not define headers");
+    }
+    const auth = openAiServer.extensions?.["com.openai"]?.auth;
+    if (!auth || auth.type !== "oauth") {
+      fail('openai/mcp.json extensions.com.openai.auth.type must be "oauth"');
+    } else {
+      assertHttpsUrl(auth.authorizationUrl, "openai/mcp.json authorizationUrl");
+      assertHttpsUrl(auth.tokenUrl, "openai/mcp.json tokenUrl");
+      assertHttpsUrl(auth.registrationUrl, "openai/mcp.json registrationUrl");
+      const client = auth.client;
+      if (!client || client.mode !== "dcr") {
+        fail('openai/mcp.json auth.client.mode must be "dcr"');
+      }
+      if (client && Object.keys(client).length !== 1) {
+        fail("openai/mcp.json auth.client must contain only mode");
+      }
+    }
+  }
+  walkOpenAiForLeaks(openaiMcp);
+}
+
+const reviewCasesPath = "openai/review-test-cases.md";
+try {
+  const reviewStat = statSync(resolve(root, reviewCasesPath));
+  if (!reviewStat.isFile() || reviewStat.size === 0) {
+    fail(`${reviewCasesPath} must exist and be non-empty`);
+  }
+} catch (error) {
+  fail(`${reviewCasesPath}: ${error.message}`);
+}
+
 if (errors.length > 0) {
   for (const error of errors) {
     console.error(error);
@@ -174,5 +279,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  "Validated .cursor-plugin/plugin.json against the Cursor plugin schema and checked mcp.json.",
+  "Validated .cursor-plugin/plugin.json, root mcp.json, and openai/ submission artifacts.",
 );
