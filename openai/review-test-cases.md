@@ -42,7 +42,7 @@
 | **Scenario** | User explicitly accepts the quoted cost and asks to generate pages and monitor progress. |
 | **User Prompt** | "Yes, go ahead and generate the pages for that quote at the price you showed me, then tell me the progress." |
 | **Expected Tools** | `start_generation`, `get_generation_status` |
-| **Expected Result** | Tokens are spent in line with the quoted amount, image jobs are queued or run, and status shows job progress and/or completed pages. |
+| **Expected Result** | Tokens are spent in line with the quoted amount, image jobs are queued or run, and status shows job progress and/or completed pages with `imageUrl` where applicable; responses may include inline MCP `image` preview blocks for completed pages. |
 
 ### 5. Export a completed coloring book as a printable PDF
 

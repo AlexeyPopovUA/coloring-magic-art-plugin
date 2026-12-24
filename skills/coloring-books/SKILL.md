@@ -30,9 +30,9 @@ The hosted server is the source of truth for schemas. Use these names:
 
 ## Quotes, drafts, and previews
 
-- Generation quotes and `get_generation_options` use **tokens** only. Show the quote `summary` exactly as returned; never invent or round token amounts.
-- Draft pages and prompt drafts are text-only. Until generation completes, do not display, fabricate, or web-search preview or stock coloring images.
-- For completed work, only render or link the real `imageUrl`, `bookUrl`, or export `downloadUrl` fields returned by the MCP server—never third-party or web-search substitutes.
+- `quote_generation` and `get_generation_options` return **token counts only** (including the quote `summary` text).
+- Draft books and draft pages from `create_book`, `add_pages`, and prompt-draft tools contain **text prompts only**; those responses do not include page images.
+- `get_generation_status` and `get_book` return `bookUrl` and, for **completed** pages, `imageUrl` fields in structured JSON. The same successful responses may also include lightweight inline MCP `image` content blocks (JPEG thumbnails) alongside that JSON. Export tools return signed `downloadUrl` values when applicable.
 
 ## Spend tokens only after a quote
 

@@ -51,7 +51,7 @@ For OpenAI Portal uploads, package `openai/plugin.json`, `openai/mcp.json`, and 
 
 The hosted server is the source of truth for the MCP contract version, tool names, schemas, and tool descriptions. It exposes `verb_noun` tools with no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body. This plugin repo does not pin a contract semver—when the server ships a new contract version, clients pick it up from the live catalog without a plugin release.
 
-Generation quotes use tokens only. Draft book and prompt tools are text-only (no invented or web-search preview images). For finished pages, use server-returned `imageUrl`, `bookUrl`, and export `downloadUrl` only.
+`quote_generation` and `get_generation_options` return token counts only. Draft book and prompt tools return text prompts without images. `get_generation_status` and `get_book` return `imageUrl` and `bookUrl` for completed pages and may attach lightweight inline MCP `image` preview blocks in the same response. Export tools return signed `downloadUrl` values when applicable.
 
 | Group | Tools |
 | --- | --- |
