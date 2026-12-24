@@ -30,7 +30,7 @@ The hosted server is the source of truth for schemas. Use these names:
 
 ## Quotes, drafts, and previews (contract 3.1.2)
 
-- Generation quotes and `get_generation_options` report token amounts only. Show the quote `summary` as returned; never invent costs or convert tokens to fiat currency.
+- Generation quotes and `get_generation_options` use **tokens** only. Show the quote `summary` exactly as returned; never invent or round token amounts.
 - Draft pages and prompt drafts are text-only. Until generation completes, do not display, fabricate, or web-search preview or stock coloring images.
 - For completed work, only render or link the real `imageUrl`, `bookUrl`, or export `downloadUrl` fields returned by the MCP server—never third-party or web-search substitutes.
 
@@ -39,7 +39,7 @@ The hosted server is the source of truth for schemas. Use these names:
 1. Draft prompts with `draft_page_prompts` or `draft_cover_prompt` when the user does not already have page text. `draft_page_prompts` returns a batch `title` and `pages[]` with per-page `title` and `prompt`. `draft_cover_prompt` returns cover fields you can pass straight into `create_book` or `add_pages`. Use `improve_prompt` to rewrite one prompt.
 2. Save the draft with `create_book` or `add_pages`.
 3. Call `quote_generation` with `bookId`. Omit `pageIds` and `regenerateAll` to price pages that have no image yet. Pass `pageIds` to price those pages, including ones that already have an image. Pass `regenerateAll: true` to price every generatable page.
-4. Show the quote `summary` and token cost in tokens only (no fiat). Wait for an explicit yes.
+4. Show the quote `summary` and token cost from the server. Wait for an explicit yes.
 5. Call `start_generation` with that `quoteId`. This is the only tool that spends tokens. Repeating the same `quoteId` does not spend again.
 6. Poll `get_generation_status` with the returned `jobIds`, or with `bookId`. With `bookId`, the response includes `bookUrl`, `activity`, book `status`, and account `balance`. `ready` means some page is completed and none are still generating. `get_book` also includes `bookUrl` and reports `activity` of `generating` while any page is generating.
 7. Export only after each page you include is `completed` and has a stored image.
