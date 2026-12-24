@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "coloring-magic": {
+      "type": "streamable-http",
+      "url": "https://coloringmagic.art/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://coloringmagic.art/oauth/authorize",
+            "tokenUrl": "https://coloringmagic.art/oauth/token",
+            "registrationUrl": "https://coloringmagic.art/oauth/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}
