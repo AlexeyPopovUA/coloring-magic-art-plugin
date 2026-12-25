@@ -51,7 +51,7 @@ For OpenAI Portal uploads, package `openai/plugin.json`, `openai/mcp.json`, and 
 
 The hosted server is the source of truth for the MCP contract version, tool names, schemas, and tool descriptions. It exposes `verb_noun` tools with no `op`. Each tool advertises an MCP `outputSchema`; successful responses include matching structured content alongside the JSON text body. This plugin repo does not pin a contract semver—when the server ships a new contract version, clients pick it up from the live catalog without a plugin release.
 
-`quote_generation` and `get_generation_options` return token counts only. Draft book and prompt tools return text prompts without images. `get_generation_status` and `get_book` return `imageUrl` and `bookUrl` for completed pages and may attach lightweight inline MCP `image` preview blocks in the same response. Export tools return signed `downloadUrl` values when applicable.
+`quote_generation` and `get_generation_options` return generation summaries from the server. Draft book and prompt tools return text prompts without images. `get_generation_status` and `get_book` return `imageUrl` and `bookUrl` for completed pages and may attach lightweight inline MCP `image` preview blocks in the same response. Export tools return signed `downloadUrl` values when applicable.
 
 | Group | Tools |
 | --- | --- |
@@ -63,9 +63,9 @@ The hosted server is the source of truth for the MCP contract version, tool name
 | Print profiles | `list_print_profiles`, `get_print_profile`, `create_print_profile`, `update_print_profile`, `delete_print_profile` |
 | Account | `get_account`, `get_billing_history`, `update_account_settings` |
 
-`create_book` and `add_pages` save drafts. They do not generate images. Generating images spends the Coloring Magic Art token balance on the website. Purchases happen at [https://coloringmagic.art/pricing](https://coloringmagic.art/pricing). The MCP tools never take a card and never start checkout. A 402 response means the account needs tokens; open the pricing page.
+`create_book` and `add_pages` save drafts. They do not generate images. Image generation uses the signed-in Coloring Magic Art account on the website. The MCP tools never take a card and never start checkout. A 402 response means generation cannot start until the account is topped up on the website.
 
-Call `quote_generation` first, show the cost, and continue only after the user accepts. Then call `start_generation` with the returned `quoteId`. That is the only tool that spends tokens. Export a page only after its status is `completed`.
+Call `quote_generation` first, show the generation summary from the server, and continue only after the user accepts. Then call `start_generation` with the returned `quoteId`. Export a page only after its status is `completed`.
 
 ## Install in Cursor
 
