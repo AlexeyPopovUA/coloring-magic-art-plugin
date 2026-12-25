@@ -25,7 +25,7 @@
       "interface": {
         "displayName": "Coloring Magic Art",
         "shortDescription": "Create AI coloring books",
-        "longDescription": "Create custom AI coloring books and black-and-white line-art pages, refine prompts and reference images, and export print-ready PDFs from your Coloring Magic Art account.",
+        "longDescription": "Create custom AI coloring books and black-and-white line-art pages, preview and edit generated pages, and export print-ready PDFs from your Coloring Magic Art account.",
         "developerName": "Oleksii Popov",
         "category": "Creativity",
         "capabilities": [
@@ -38,7 +38,7 @@
         "privacyPolicyURL": "https://coloringmagic.art/legal/privacy",
         "termsOfServiceURL": "https://coloringmagic.art/legal/terms",
         "defaultPrompt": [
-          "What's my current token balance and what coloring books do I have?",
+          "What coloring books do I have in my Coloring Magic Art account?",
           "Create a new 3-page coloring book for ages 4–6 called Friendly Woodland Animals.",
           "Export my completed coloring book as a printable PDF."
         ],
@@ -51,28 +51,28 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Check account balance and existing books (read-only)",
-              "prompt": "What's my current token balance, and what coloring books do I have?",
+              "description": "Check account details and existing books (read-only)",
+              "prompt": "What's in my Coloring Magic Art account, and what coloring books do I have?",
               "tools_triggered": "get_account, list_books",
-              "expected_behavior": "Return the account token balance, account defaults, and a list of books including the pre-seeded sample completed coloring book without modifying data or spending tokens."
+              "expected_behavior": "Return account defaults, an account balance field if present, and a list of books including the pre-seeded sample completed coloring book without modifying data or calling start_generation."
             },
             {
-              "description": "Create a draft coloring book and add page prompts (0 tokens)",
+              "description": "Create a draft coloring book and add page prompts (no image generation)",
               "prompt": "Create a new 3-page coloring book for ages 4–6 called Friendly Woodland Animals and add three coloring page prompts—like a fox, an owl, and a deer in a simple woodland scene.",
               "tools_triggered": "create_book, add_pages",
-              "expected_behavior": "Create a draft book with three black-and-white line-art page prompts and confirm that no images were generated and zero tokens were spent."
+              "expected_behavior": "Create a draft book with three black-and-white line-art page prompts and confirm that no images were generated and start_generation was not called."
             },
             {
-              "description": "Get a generation cost quote before spending tokens",
-              "prompt": "How many tokens would it cost to generate the images for my Friendly Woodland Animals draft book? Don't generate anything yet.",
+              "description": "Get a generation estimate before starting image jobs",
+              "prompt": "What would it take to generate the images for my Friendly Woodland Animals draft book? Don't generate anything yet.",
               "tools_triggered": "quote_generation",
-              "expected_behavior": "Return an itemized token cost and quoteId without calling start_generation or spending tokens."
+              "expected_behavior": "Return a quoteId and generation summary from quote_generation without calling start_generation."
             },
             {
-              "description": "Confirm quote, start image generation, and check progress",
-              "prompt": "Yes, go ahead and generate the pages for that quote at the price you showed me, then tell me the progress.",
+              "description": "Confirm estimate, start image generation, and check progress",
+              "prompt": "Yes, go ahead and generate the pages for that quote, then tell me the progress.",
               "tools_triggered": "start_generation, get_generation_status",
-              "expected_behavior": "Spend tokens matching the quoted amount, queue or run image jobs, and report job progress and completed pages."
+              "expected_behavior": "Call start_generation with the quoteId, queue or run image jobs, and report job progress and completed pages."
             },
             {
               "description": "Export a completed coloring book as a printable PDF",
@@ -97,7 +97,7 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "This plugin does not process payments or sell products inside ChatGPT; token packs and subscriptions are managed separately on the Coloring Magic Art website."
+        "commerce_description": "This plugin does not process payments or sell products inside ChatGPT; billing and account management happen on the Coloring Magic Art website."
       }
     }
   }
