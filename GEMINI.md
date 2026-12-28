@@ -1,6 +1,6 @@
 # Coloring Magic Art (Gemini CLI extension)
 
-Remote MCP at `https://coloringmagic.art/mcp`. Calls use the signed-in Coloring Magic Art account. The live server catalog is authoritative for tool names, schemas, and descriptions—do not pin a contract semver in this repo. <!-- pragma: allowlist secret -->
+Remote MCP at `https://coloringmagic.art/mcp`. Calls use the signed-in Coloring Magic Art account. The live server catalog is authoritative for tool names, schemas, and descriptions—do not pin a contract semver in this repo.
 
 Sign-in is OAuth (Gemini CLI discovers auth on `401`). Do not ask for API keys.
 

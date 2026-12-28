@@ -103,7 +103,7 @@ Install the extension from this repository (includes `GEMINI.md` context and the
 gemini extensions install https://github.com/AlexeyPopovUA/coloring-magic-art-plugin
 ```
 
-Complete the OAuth sign-in when the CLI connects to the same `[REDACTED]/mcp` endpoint. The extension manifest uses Streamable HTTP (`type: "http"`); the CLI discovers OAuth on `401` automatically. <!-- pragma: allowlist secret -->
+Complete the OAuth sign-in when the CLI connects to the same `https://coloringmagic.art/mcp` endpoint. The extension manifest uses Streamable HTTP (`type: "http"`); the CLI discovers OAuth on `401` automatically.
 
 ## Authentication
 
