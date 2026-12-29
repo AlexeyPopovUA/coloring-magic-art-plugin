@@ -16,6 +16,8 @@ mcp.json                     Remote MCP server (Cursor: type http)
 openai/plugin.json           OpenAI Agent Plugins manifest (Portal submission)
 openai/mcp.json              Same MCP endpoint (OpenAI: streamable-http + OAuth DCR)
 openai/review-test-cases.md  Human-readable review scenarios for the Portal
+gemini-extension.json       Gemini CLI Extensions Gallery manifest
+GEMINI.md                    Gemini CLI extension context
 scripts/validate.mjs         Manifest and asset checks (npm run validate)
 skills/coloring-books/       How to quote, generate, and export
 assets/logo.png              Color brand mark, manifest logo
@@ -93,6 +95,16 @@ The same package is what you submit for Grok Bot and Cursor at [grok.com/marketp
 
 Use either the MCP URL `https://coloringmagic.art/mcp` or this GitHub repository. After the listing is approved, install **Coloring Magic Art** from the marketplace and complete the same OAuth prompt. Until then, add `https://coloringmagic.art/mcp` as a remote MCP server in the client.
 
+## Install in Gemini CLI
+
+Install the extension from this repository (includes `GEMINI.md` context and the remote MCP server):
+
+```bash
+gemini extensions install https://github.com/AlexeyPopovUA/coloring-magic-art-plugin
+```
+
+Complete the OAuth sign-in when the CLI connects to the same `https://coloringmagic.art/mcp` endpoint. The extension manifest uses Streamable HTTP (`type: "http"`); the CLI discovers OAuth on `401` automatically.
+
 ## Authentication
 
 The server requires OAuth. An unauthenticated request returns `401` with a `WWW-Authenticate` header that points at the protected-resource metadata.
@@ -117,7 +129,7 @@ The logo files are the official Coloring Magic Art icons, committed so a marketp
 
 ## Development
 
-GitHub Actions (Node 24) validates `.cursor-plugin/plugin.json` with Ajv against `schemas/cursor-plugin.schema.json`, a snapshot of the [Cursor plugin manifest schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json). It also checks that `mcp.json` and `openai/mcp.json` point at the public server and contain no credentials, and that `openai/plugin.json` matches the OpenAI Agent Plugins manifest shape and references committed `assets/` icons.
+GitHub Actions (Node 24) validates `.cursor-plugin/plugin.json` with Ajv against `schemas/cursor-plugin.schema.json`, a snapshot of the [Cursor plugin manifest schema](https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json). It also checks `gemini-extension.json`, that `mcp.json` and `openai/mcp.json` point at the public server and contain no credentials, and that `openai/plugin.json` matches the OpenAI Agent Plugins manifest shape and references committed `assets/` icons.
 
 MCP contract semver is owned by the hosted server, not this repository. Bump the plugin only when manifests, skills, or review docs need a product change—not for server-only contract version bumps.
 

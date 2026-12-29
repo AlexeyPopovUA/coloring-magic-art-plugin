@@ -345,6 +345,84 @@ try {
   fail(`${reviewCasesPath}: ${error.message}`);
 }
 
+const semverPattern =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?$/;
+const geminiExtensionNamePattern = /^[a-z0-9-]+$/;
+
+const geminiExtension = readJson("gemini-extension.json");
+
+if (geminiExtension) {
+  if (
+    typeof geminiExtension.name !== "string" ||
+    !geminiExtensionNamePattern.test(geminiExtension.name)
+  ) {
+    fail(
+      'gemini-extension.json name must match /^[a-z0-9-]+$/ (got ' +
+        `${String(geminiExtension.name)})`,
+    );
+  }
+  if (
+    typeof geminiExtension.version !== "string" ||
+    !semverPattern.test(geminiExtension.version)
+  ) {
+    fail(`gemini-extension.json version must be valid semver`);
+  }
+  if (
+    typeof geminiExtension.description !== "string" ||
+    geminiExtension.description.trim().length === 0
+  ) {
+    fail("gemini-extension.json description must be a non-empty string");
+  }
+  if (typeof geminiExtension.contextFileName === "string") {
+    try {
+      const contextStat = statSync(
+        resolve(root, geminiExtension.contextFileName),
+      );
+      if (!contextStat.isFile()) {
+        fail(
+          `gemini-extension.json contextFileName must point at a file (${geminiExtension.contextFileName})`,
+        );
+      }
+    } catch (error) {
+      fail(
+        `gemini-extension.json contextFileName could not be read (${geminiExtension.contextFileName}): ${error.message}`,
+      );
+    }
+  }
+  const geminiServers = geminiExtension.mcpServers;
+  if (
+    !geminiServers ||
+    typeof geminiServers !== "object" ||
+    Array.isArray(geminiServers) ||
+    Object.keys(geminiServers).length === 0
+  ) {
+    fail("gemini-extension.json mcpServers must be a non-empty object");
+  } else {
+    for (const [serverName, server] of Object.entries(geminiServers)) {
+      const label = `gemini-extension.json mcpServers.${serverName}`;
+      if (!server || typeof server !== "object" || Array.isArray(server)) {
+        fail(`${label} must be an object`);
+        continue;
+      }
+      if ("httpUrl" in server) {
+        fail(
+          `${label} must not use deprecated httpUrl; use url with type "http"`,
+        );
+      }
+      if ("trust" in server) {
+        fail(`${label} must not set trust`);
+      }
+      if (server.type !== "http") {
+        fail(`${label} type is ${String(server.type)}, expected "http"`);
+      }
+      if (server.url !== mcpUrl) {
+        fail(`${label} URL is ${String(server.url)}, expected ${mcpUrl}`);
+      }
+      assertHttpsUrl(server.url, `${label} url`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   for (const error of errors) {
     console.error(error);
@@ -353,5 +431,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  "Validated .cursor-plugin/plugin.json, root mcp.json, openai/plugin.json, and other openai/ submission artifacts.",
+  "Validated .cursor-plugin/plugin.json, root mcp.json, gemini-extension.json, openai/plugin.json, and other openai/ submission artifacts.",
 );

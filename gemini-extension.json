@@ -1,0 +1,12 @@
+{
+  "name": "coloring-magic-art",
+  "version": "2.0.0",
+  "description": "Create AI coloring books and pages, then export print-ready PDFs from your Coloring Magic Art account.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "coloring-magic-art": {
+      "url": "https://coloringmagic.art/mcp",
+      "type": "http"
+    }
+  }
+}
